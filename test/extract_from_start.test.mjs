@@ -14,4 +14,8 @@ assert.equal(r2.text.length <= 5, true); assert.ok(formatDocumentResult({ rcept_
 // keyword가 있으면 기존 동작 그대로
 const r3 = processEntries(short, { mode: "extract", keyword: "채무금액" });
 assert.equal(r3.fromStart, undefined); assert.equal(r3.occurrenceCount, 1);
+// <style> CSS는 본문에서 뺀다
+const styled = [mk("20261127900339.xml", "<STYLE type=\"text/css\">.xforms td { padding:0px; }</STYLE><P>소송 등의 판결</P>")];
+const r4 = processEntries(styled, { mode: "extract" });
+assert.ok(r4.text.startsWith("소송 등의 판결")); assert.ok(!r4.text.includes("xforms"));
 console.log("extract_from_start.test PASS");
