@@ -4,15 +4,31 @@ name: Refresh corp_code.json
 # exit code 128로 실패함 — 2026-08-04 수동 실행에서 실제 발생, 이 선언으로 해결)
 permissions:
   contents: write
+  actions: read
 
 on:
   schedule:
-    # 매일 02:00 KST(=17:00 UTC 전날) 자동 실행
-    - cron: "0 17 * * *"
+    # 평일 02:00 KST(= 전날 17:00 UTC) 자동 실행
+    - cron: "0 17 * * 0-4"
   workflow_dispatch: {} # 저장소 Actions 탭에서 수동 실행 가능
 
 jobs:
+  gate:
+    runs-on: ubuntu-latest
+    outputs:
+      go: ${{ steps.g.outputs.go }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: scripts
+      - id: g
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/schedule-gate.mjs daily
+
   refresh:
+    needs: gate
+    if: needs.gate.outputs.go == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
